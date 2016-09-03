@@ -25,6 +25,10 @@ Unuglify之后发现，Bilibili的源代码由webpack打包，（没有去掉注
 2、修改原来的播放器的各种函数，让我们能够第一时间获取到用户对播放器进行的操作，以进行客户端之间同步的操作！
 
 
+# Chrome插件的准备
+整体使用之前fork修改的框架，不过在inject进页面的部分有了较大的修改
 
-
+- 单独打包inject.bundle.js
+- 直接以script标签的方式将JS注入进页面的script标签中（只有这样才能操作原网页的`window`，否则`window`为Chrome插件自己的)（原先实现的方案为注入一小段JS进网页的script，用来直接解析运行从插件传给网页的函数，但是和bilibili的交互比较复杂繁多，这样做显然不合适）
+- 在上述改动进行后，原先插件的connect,和message的发送和监听，对于浏览的页面来说，已经变成了外部的了（因为JS是直接从网页内载入，网页内运行了）这样需要在`connect`和`sendMessage`的时候需要加上插件的id，而在background页面的监听中，则需要额外监听`onConnectExternal`和`onMessageExternal`才能正确的和植入页面的JS之间传递信息。但是`postMessage`不需要额外处理。另外需要修改mainefest.json, 参考[这里](https://gist.github.com/johnschimmel/fad562a4352e93353a91)
 
